@@ -48,7 +48,8 @@
     const gaps = () => $$('input.gapin', box);
     const keep = o => { if (id) ANS.put(id, Object.assign({ v: gaps().map(i => i.value), ver: ver || '',
       m: gaps().map(i => i.classList.contains('right') ? 'r' : i.classList.contains('wrong') ? 'w' : '') }, o || {})); };
-    const giveAns = i => { if (!(i.nextElementSibling && i.nextElementSibling.classList.contains('ans'))) i.insertAdjacentHTML('afterend', `<span class="ans">${esc(shown(i))}</span>`); };
+    const nextPast = i => { const n = i.nextElementSibling; return n && n.classList.contains('mk') ? n.nextElementSibling : n; };   /* past the gap's ✓/✗ badge (marks.js) */
+    const giveAns = i => { if (!(nextPast(i) && nextPast(i).classList.contains('ans'))) i.insertAdjacentHTML('afterend', `<span class="ans">${esc(shown(i))}</span>`); };
     b.addEventListener('click', () => {
       const g = gaps();
       if (g.some(i => !i.value.trim())) { out.innerHTML = 'Type an answer in every gap first.'; return; }
@@ -58,7 +59,7 @@
       if (id) L.check(id, ok === g.length, wrongs);
       if (ok === g.length) { out.innerHTML = `<span class="ok">✓ All ${g.length} correct.</span>${after ? ' ' + after : ''}`; show.hidden = true; }
       else {
-        out.innerHTML = `<span class="bad">${ok} of ${g.length} correct.</span> Change the ones marked in red, then check again.` +
+        out.innerHTML = `<span class="bad">✗ ${ok} of ${g.length} correct.</span> Change the ones marked wrong, then check again.` +
           (tries < 2 ? ' Check your spelling too.' : '');
         show.hidden = tries < 2;
       }
